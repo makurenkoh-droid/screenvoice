@@ -105,7 +105,7 @@ internal sealed class MainForm : Form
             {
                 using var g = Graphics.FromImage(bmp);
                 g.CopyFromScreen(bounds.Left, bounds.Top, 0, 0, bounds.Size);
-                bmp.Save(shot, ImageFormat.Png);
+                bmp.Save(shot, System.Drawing.Imaging.ImageFormat.Png);
             }
             state.Text = "Подготовка локальной модели и распознавание текста…";
             await EnsureAssets();

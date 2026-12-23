@@ -71,15 +71,26 @@ internal sealed class MainForm : Form
         UnregisterHotKey(Handle, HOTKEY_CAPTURE); UnregisterHotKey(Handle, HOTKEY_EXIT);
         base.OnHandleDestroyed(e);
     }
-    protected override async void WndProc(ref Message m)
+    protected override void WndProc(ref Message m)
+{
+    bool capture = false;
+    bool exit = false;
+
+    if (m.Msg == WM_HOTKEY)
     {
-        if (m.Msg == WM_HOTKEY)
-        {
-            if (m.WParam.ToInt32() == HOTKEY_EXIT) { Close(); return; }
-            if (m.WParam.ToInt32() == HOTKEY_CAPTURE) await CaptureAndAnswer();
-        }
-        base.WndProc(ref m);
+        if (m.WParam.ToInt32() == HOTKEY_EXIT)
+            exit = true;
+        else if (m.WParam.ToInt32() == HOTKEY_CAPTURE)
+            capture = true;
     }
+
+    base.WndProc(ref m);
+
+    if (exit)
+        BeginInvoke(new Action(Close));
+    else if (capture)
+        BeginInvoke(new Action(async () => await CaptureAndAnswer()));
+}
 
     async Task CaptureAndAnswer()
     {

@@ -1,0 +1,19 @@
+name: Build ScreenVoice Local AI
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish self-contained Windows app
+        run: dotnet publish ScreenVoice.csproj -c Release -r win-x64 -p:PublishSingleFile=true -p:SelfContained=true -o publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScreenVoice-Windows11-LocalAI
+          path: publish/ScreenVoice.exe
